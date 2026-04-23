@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>UrbanWear</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{asset('css/layouts.css')}}">
+
+    @stack('styles') 
+
+    <style>
+
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+
+<!-- top nav -->
+<div class="top-nav">
+    <div class="container d-flex justify-content-between align-items-center">
+
+        
+        <div class="top-center d-none d-md-block">
+            <span id="top-message">🚚 Free shipping over 500 EGP</span>
+        </div>
+
+        
+        <div class="top-center d-none d-md-block">
+            🔥 20% OFF - Use Code: URBAN20
+        </div>
+
+       
+        <div class="top-right d-flex gap-3">
+            <a href="#" class="text-white text-decoration-none">EN</a>
+            <a href="#" class="text-white text-decoration-none">AR</a>
+        </div>
+
+    </div>
+</div>
+
+<!-- Navbar  -->
+<nav class="navbar navbar-expand-lg sticky-top main-navbar py-3">
+    <div class="container">
+
+        
+        <a class="navbar-brand logo" href="{{route('home.index')}}">
+            Urban<span>Wear</span>
+        </a>
+        
+        <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        
+        <div class="collapse navbar-collapse" id="mainNavbar">
+
+            
+            <ul class="navbar-nav mx-auto gap-lg-4 text-center">
+                <li class="nav-item">
+                    <a class="nav-link nav-animated" href="{{route('home.index')}}">Home</a>
+                </li>
+            
+                @foreach ($categories as $category)
+                    <li class="nav-item">
+                        <a class="nav-link nav-animated" href="{{ route('category.show', $category->slug) }}">
+                            {{$category->name}}
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+
+            
+            <div class="d-flex flex-column flex-lg-row align-items-center gap-3">
+
+               
+                <form action="{{ route('search') }}" method="GET" class="d-flex w-100 w-lg-auto" >
+                    <input 
+                        type="text"
+                        name="search"
+                        class="form-control"
+                        placeholder="“Search for hoodies, shoes...”">
+                    
+                    <button type="submit" class="btn btn-dark ms-2">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </form>
+
+                @auth
+@php
+    $unreadCount = auth()->user()->unreadNotifications->count();
+@endphp
+
+<div class="dropdown">
+    <a href="#" id="notificationBell" class="text-white position-relative" data-bs-toggle="dropdown">
+        <i class="bi bi-bell fs-5"></i>
+
+        @if($unreadCount > 0)
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                {{ $unreadCount }}
+            </span>
+        @endif
+    </a>
+
+    <ul class="dropdown-menu dropdown-menu-end" style="width:300px; max-height:400px; overflow:auto;">
+        
+        <li class="dropdown-header fw-bold">Notifications</li>
+
+        @forelse(auth()->user()->notifications->take(5) as $notification)
+
+            <li class="dropdown-item small">
+                {{ $notification->data['message'] }}
+                <br>
+                <small class="text-muted">
+                    {{ $notification->created_at->diffForHumans() }}
+                </small>
+            </li>
+
+        @empty
+            <li class="dropdown-item text-center text-muted">
+                No notifications
+            </li>
+        @endforelse
+
+    </ul>
+</div>
+@endauth
+
+               
+                <div class="d-flex align-items-center gap-3">
+
+                    @auth
+                    <div class="dropdown">
+                        <a href="#" class="text-white" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle fs-5"></i>
+                        </a>
+
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li class="dropdown-item-text fw-bold">
+                                {{ auth()->user()->name }}
+                            </li>
+
+                            <li><hr class="dropdown-divider"></li>
+
+                            <li>
+                                <a class="dropdown-item" href="">Profile</a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="{{ route('orders.index') }}">
+                                    My Orders
+                                </a>
+                            </li>
+
+                            <li>
+                                <form action="{{ route('logout') }}" method="POST">
+                                    @csrf
+                                    <button class="dropdown-item text-danger">
+                                        Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                    @endauth
+
+                    @guest
+                    <a href="{{ route('ShowLogin') }}">
+                        <i class="bi bi-person-circle fs-5 text-white"></i>
+                    </a>
+                    @endguest
+
+                    @php
+                        $wishlist = session('wishlist', []);
+                        $wishlistCount = count($wishlist);
+                    @endphp
+                
+                    <a href="{{ route('wishlist.index') }}" class="position-relative text-white">
+                        <i class="bi bi-heart fs-5"></i>
+                
+                        <span
+                            class="wishlist-count position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                            style="{{ $wishlistCount > 0 ? '' : 'display:none;' }}">
+                            {{ $wishlistCount }}
+                        </span>
+                    </a>
+
+                 
+                    <a href="{{ route('cart.index') }}" class="position-relative text-white">
+
+                        <i class="bi bi-bag fs-5"></i>
+
+                        @php
+                            $cart = session('cart', []);
+                            $count = array_sum(array_column($cart, 'quantity'));
+                        @endphp
+
+                        <span id="cart-count"
+                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                            style="{{ $count > 0 ? '' : 'display:none;' }}">
+                            {{ $count }}
+                        </span>
+
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</nav>
+<main class="flex-grow-1">
+    @yield('content')
+</main>
+
+
+<footer class="footer py-5 mt-5">
+    <div class="container">
+        <div class="row align-items-center">
+
+           
+            <div class="col-md-6 mb-4 mb-md-0">
+                <h4 class="fw-bold mb-2">UrbanWear</h4>
+                <p class="mb-0 text-muted">Join our community</p>
+            </div>
+
+            <div class="col-md-6 text-md-end">
+                <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-md-end gap-3">
+
+                    
+                    <div class="d-flex">
+                        <input type="email" class="form-control rounded-0" placeholder="Your email">
+                        <button class="btn btn-danger rounded-0 px-4">
+                            Sign Up
+                        </button>
+                    </div>
+
+                    
+                    <div class="d-flex gap-3 fs-5">
+                        <i class="bi bi-whatsapp"></i>
+                        <i class="bi bi-tiktok"></i>
+                        <i class="bi bi-instagram"></i>
+                        <i class="bi bi-facebook"></i>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</footer>
+
+
+<script>
+document.querySelectorAll('.add-to-cart-form').forEach(form => {
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        fetch(this.action, {
+            method: "POST",
+            headers: {
+                "X-CSRF-TOKEN": "{{ csrf_token() }}",
+                "Accept": "application/json"
+            },
+            body: new FormData(this)
+        })
+        .then(res => res.json())
+        .then(data => {
+
+    let badge = document.getElementById('cart-count');
+
+    if (badge) {
+        badge.style.display = 'inline-block';
+        badge.innerText = data.cartCount;
+    }
+
+    let btn = this.querySelector('button');
+    btn.innerHTML = "✔ Added";
+    btn.classList.remove('btn-dark');
+    btn.classList.add('btn-success');
+
+    setTimeout(() => {
+        btn.innerHTML = '<i class="bi bi-cart-plus"></i> Add To Cart';
+        btn.classList.remove('btn-success');
+        btn.classList.add('btn-dark');
+    }, 1500);
+
+});
+
+    });
+
+});
+</script>
+
+<script>
+document.querySelectorAll('.wishlist-form').forEach(form => {
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        fetch(this.action, {
+            method: "POST",
+            headers: {
+                "X-CSRF-TOKEN": "{{ csrf_token() }}",
+                "Accept": "application/json"
+            },
+            body: new FormData(this)
+        })
+        .then(res => res.json())
+        .then(data => {
+
+            let badge = document.querySelector('.wishlist-count');
+
+            if (badge) {
+                if (data.count > 0) {
+                    badge.style.display = 'inline-block';
+                    badge.innerText = data.count;
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+
+           
+            let icon = this.querySelector('i');
+            if (icon) {
+                icon.classList.remove('bi-heart');
+                icon.classList.add('bi-heart-fill');
+            }
+
+            
+            let card = this.closest('.col-md-3, .col-6');
+            if (data.status === 'removed' && card) {
+                card.remove();
+            }
+
+        });
+
+    });
+
+});
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+    let bell = document.getElementById('notificationBell');
+
+    bell?.addEventListener('click', function () {
+
+        fetch("{{ route('notifications.read') }}", {
+            method: "POST",
+            headers: {
+                "X-CSRF-TOKEN": "{{ csrf_token() }}"
+            }
+        }).then(() => {
+
+            let badge = bell.querySelector('.badge');
+            if (badge) badge.remove();
+
+        });
+
+    });
+
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script>
+const messages = [
+    "🚚 Free shipping over 500 EGP",
+    "🔥 20% OFF - Use Code: URBAN20",
+    "🆕 New Collection Available Now"
+];
+
+let index = 0;
+const element = document.getElementById("top-message");
+
+setInterval(() => {
+    index = (index + 1) % messages.length;
+    
+    element.style.opacity = 0;
+
+    setTimeout(() => {
+        element.textContent = messages[index];
+        element.style.opacity = 1;
+    }, 300);
+
+}, 3000);
+</script>
+</body>
+</html>
