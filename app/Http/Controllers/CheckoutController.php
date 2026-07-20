@@ -13,6 +13,7 @@ use App\Http\Requests\OrderFormRequest;
 use App\Services\OrderService;
 use App\Services\StripeService;
 use App\Notifications\OrderPlacedNotification;
+use App\Events\OrderPlaced;
 
 
 
@@ -74,8 +75,7 @@ class CheckoutController extends Controller
     );
     session()->forget('cart');
     
-      $user = auth()->user();
-      $user->notify(new OrderPlacedNotification($order));
+      event(new OrderPlaced($order));
 
     if ($request->payment_method === 'cash') {
         return redirect()->route('checkout.success')
