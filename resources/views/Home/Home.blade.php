@@ -6,102 +6,388 @@
 
 @section('content')
 
+
 <!-- HERO -->
 <section class="hero">
     <div class="hero-box">
 
-        <img src="{{ asset('storage/products/pexels-amina-filkins-5559986.jpg') }}" class="hero-img">
+        <img
+            src="{{ asset('storage/products/ChatGPT Image Aug 24, 2026, 02_58_42 AM.png') }}"
+            class="hero-img"
+            alt="UrbanWear Collection"
+        >
 
         <div class="hero-overlay">
 
-            <h6 class="hero-title">Elevate Your Style This Season</h6>
+            <span class="hero-badge">NEW COLLECTION</span>
+
+            <h1 class="hero-title">
+                Your Style
+                <br>
+                This <span>Season</span>
+            </h1>
 
             <p class="hero-sub">
-                Discover premium streetwear designed for comfort and confidence.
+                Discover premium streetwear designed
+                for comfort, quality and confidence.
             </p>
 
-            
-            <div class="hero-features">
-                <span>🚚 Free Shipping over 500 EGP</span>
-                 {{--<span>🔥 New Collection</span>
-                <span>💸 Limited Sale</span>
-            </div> --}}
+            <div class="hero-actions">
 
-            <a href="#products" class="btn hero-btn mt-4">
-                Shop Now →
+                <a href="#shop" class="hero-btn">
+                    ← &nbsp; Shop Now
+                </a>
+
+                <a href="#products" class="hero-secondary-btn">
+                    <span class="play-icon">▶</span>
+                    Explore Collection
+                </a>
+
+            </div>
+
+            <div class="hero-features">
+
+                <div class="hero-feature">
+                    <span class="feature-icon">🚚</span>
+                    <div>
+                        <strong>Free Shipping</strong>
+                        <small>Orders over 500 EGP</small>
+                    </div>
+                </div>
+
+                <div class="hero-feature">
+                    <span class="feature-icon">⚙</span>
+                    <div>
+                        <strong>Premium Quality</strong>
+                        <small>100% Quality Products</small>
+                    </div>
+                </div>
+
+                <div class="hero-feature">
+                    <span class="feature-icon">↻</span>
+                    <div>
+                        <strong>Easy Returns</strong>
+                        <small>Within 14 days</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="hero-discount">
+            <small>UP TO</small>
+            <strong>30%</strong>
+            <span>OFF</span>
+        </div>
+
+    </div>
+</section>
+
+<!-- SHOP BY CATEGORY -->
+
+<section class="category-showcase">
+
+    <div class="container">
+
+        <div class="category-heading text-center">
+
+            <span class="category-subtitle">
+                EXPLORE OUR COLLECTION
+            </span>
+
+            <h2 class="section-main-title">
+                Shop By Category
+            </h2>
+
+        </div>
+
+
+        <div class="category-grid">
+
+            @foreach ($categories as $category)
+
+                
+
+                 <a href="{{ route('category.show', ['category' => $category->slug]) }}"
+                     class="category-card">
+
+        @if ($category->image)
+
+            <img
+                src="{{ asset($category->image) }}"
+                alt="{{ $category->name }}"
+                loading="lazy"
+            >
+
+        @else
+
+            <div class="category-placeholder"></div>
+
+        @endif
+
+
+                    <div class="category-overlay"></div>
+
+
+                    <div class="category-content">
+
+                        <h3>
+                            {{ $category->name }}
+                        </h3>
+
+                        <span class="category-btn">
+                            Shop Now
+                            <i class="bi bi-arrow-right"></i>
+                        </span>
+
+                    </div>
+
+                </a>
+
+            @endforeach
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- FEATURED PRODUCTS -->
+
+<section class="featured-section">
+
+    <div class="container">
+
+        <div class="featured-heading text-center">
+
+            <span class="featured-subtitle">
+                OUR BEST PICKS
+            </span>
+
+            <h2 class="section-main-title">
+                Featured Products
+            </h2>
+
+            <p>
+                Discover our most popular styles and latest picks.
+            </p>
+
+        </div>
+
+
+        <div class="row g-4">
+
+            @foreach ($featuredProducts as $product)
+
+                <div class="col-6 col-md-3 d-flex">
+
+                    <div class="featured-card w-100">
+
+                        {{-- Badge --}}
+                        @if ($loop->first)
+                            <span class="featured-badge">
+                                NEW
+                            </span>
+                        @elseif ($loop->index == 1)
+                            <span class="featured-badge">
+                                BEST SELLER
+                            </span>
+                        @endif
+
+
+                        {{-- Wishlist --}}
+
+                        <form
+                            action="{{ route('wishlist.add', $product->id) }}"
+                            method="POST"
+                            class="featured-wishlist"
+                        >
+
+                            @csrf
+
+                            <button type="submit">
+                                <i class="bi bi-heart"></i>
+                            </button>
+
+                        </form>
+
+
+                        {{-- Image --}}
+
+                        <a href="{{ route('product.show', [
+                            'category' => $product->category->slug,
+                            'product' => $product->slug
+                        ]) }}">
+
+                            <div class="featured-image">
+
+                                <img
+                                    src="{{ $product->image
+                                        ? asset($product->image)
+                                        : 'https://via.placeholder.com/300x350' }}"
+                                    alt="{{ $product->name }}"
+                                    loading="lazy"
+                                >
+
+                            </div>
+
+
+                            {{-- Info --}}
+
+                            <div class="featured-info">
+
+                                <h3>
+                                    {{ $product->name }}
+                                </h3>
+
+                                <p class="featured-price">
+                                    {{ number_format($product->price, 2) }}
+                                    <span>EGP</span>
+                                </p>
+
+                            </div>
+
+                        </a>
+
+
+                        {{-- Cart --}}
+
+                        <form
+                            action="{{ route('cart.add', $product->id) }}"
+                            method="POST"
+                            class="featured-cart"
+                        >
+
+                            @csrf
+
+                            <button type="submit">
+
+                                <i class="bi bi-cart-plus"></i>
+
+                                Add To Cart
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            @endforeach
+
+        </div>
+
+
+        <div class="featured-view-all">
+
+            <a href="#products">
+                View All Products
+                <i class="bi bi-arrow-right"></i>
             </a>
 
         </div>
 
     </div>
+
 </section>
 
 
-<!-- PRODUCTS -->
-@foreach ($categories as $category)
-<section class="py-5 {{ $loop->even ? 'bg-light' : '' }}" id="products">
+{{-- PROMOTIONAL BANNER --}}
+<section class="promo-section">
     <div class="container-fluid px-4">
 
-        <a class="nav-link text-center" href="{{ route('category.show', $category->slug) }}">
-            <h2 class="section-title">{{ $category->name }}</h2>
-        </a>
+        <div class="promo-banner">
 
-        <div class="row g-4 justify-content-center">
+            <div class="promo-content">
 
-            @foreach ($category->products as $product)
-            <div class="col-6 col-md-3 d-flex">
+                <span class="promo-badge">
+                    LIMITED TIME OFFER
+                </span>
 
-                <div class="product-item w-100 position-relative">
+                <h2 class="promo-title">
+                    Upgrade Your
+                    <br>
+                    <span>Streetwear Style</span>
+                </h2>
 
-                    <!-- Wishlist -->
-                    <form action="{{ route('wishlist.add', $product->id) }}"
-                          method="POST"
-                          class="wishlist-form position-absolute top-0 end-0 m-2">
-                        @csrf
-                        <button type="submit"
-                                class="btn btn-light rounded-circle p-2 shadow-sm"
-                                onclick="event.preventDefault(); event.stopPropagation(); this.closest('form').submit();">
-                            <i class="bi bi-heart"></i>
-                        </button>
-                    </form>
+                <p class="promo-text">
+                    Get up to 30% off selected UrbanWear
+                    pieces. Don't miss your chance.
+                </p>
 
-                    <!-- Product Link -->
-                    <a href="{{ route('product.show', [
-                        'category' => $product->category->slug,
-                        'product'  => $product->slug
-                    ]) }}">
-
-                        <div class="product-image">
-                            <img
-                                src="{{ $product->image ? asset($product->image) : 'https://via.placeholder.com/300x350' }}"
-                                alt="{{ $product->name }}" loading="lazy"
-                            >
-                        </div>
-
-                        <h5 class="product-title">{{ $product->name }}</h5>
-
-                        <p class="product-price">
-                            {{ $product->price }} <span>EGP</span>
-                        </p>
-
-                    </a>
-
-                    <!-- Add To Cart -->
-                    <form action="{{ route('cart.add', $product->id) }}" method="POST" class="add-to-cart-form">
-                        @csrf
-                        <button class="btn btn-dark w-100">
-                            <i class="bi bi-cart-plus"></i> Add To Cart
-                        </button>
-                    </form>
-
-                </div>
+                <a href="#products" class="promo-btn">
+                    Shop Sale
+                    <span>→</span>
+                </a>
 
             </div>
-            @endforeach
+
+            <div class="promo-image">
+                <img
+                    src="{{ asset('storage/products/pexels-hikaique-53754.jpg') }}"
+                    alt="UrbanWear Sale"
+                    loading="lazy"
+                >
+            </div>
 
         </div>
+
     </div>
 </section>
-@endforeach
 
+{{-- =========================
+    NEWSLETTER
+========================= --}}
+
+<section class="newsletter-section">
+
+    <div class="container">
+
+        <div class="newsletter-box">
+
+            <div class="newsletter-content">
+
+                <span class="newsletter-subtitle">
+                    STAY IN THE LOOP
+                </span>
+
+                <h2 class="newsletter-title">
+                    Join The
+                    <span>UrbanWear</span>
+                    Community
+                </h2>
+
+                <p class="newsletter-text">
+                    Subscribe to get updates about new collections,
+                    exclusive offers and special discounts.
+                </p>
+
+                <form class="newsletter-form">
+
+                    <input
+                        type="email"
+                        placeholder="Enter your email address"
+                        required
+                    >
+
+                    <button type="submit">
+                        Subscribe
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+
+                </form>
+
+                <small class="newsletter-note">
+                    No spam. Unsubscribe anytime.
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
 @endsection

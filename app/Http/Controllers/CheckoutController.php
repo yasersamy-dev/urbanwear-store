@@ -12,14 +12,14 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Requests\OrderFormRequest;
 use App\Services\OrderService;
 use App\Services\StripeService;
-use App\Notifications\OrderPlacedNotification;
 use App\Events\OrderPlaced;
+// use App\jobs\OrderPlaced as JobsOrderPlaced;
 
 
 
 class CheckoutController extends Controller
 {
-       public function __construct(
+    public function __construct(
         private OrderService $orderService,
         private StripeService $stripeService
         )
@@ -27,7 +27,7 @@ class CheckoutController extends Controller
         
     }
 
-        public function index()
+    public function index()
     {
         $cart = session('cart', []);
 
@@ -76,6 +76,8 @@ class CheckoutController extends Controller
     session()->forget('cart');
     
       event(new OrderPlaced($order));
+
+    // JobsOrderPlaced::dispatch($order)->delay(5);
 
     if ($request->payment_method === 'cash') {
         return redirect()->route('checkout.success')

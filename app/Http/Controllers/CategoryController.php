@@ -16,7 +16,8 @@ class CategoryController extends Controller
 
     public function show(Category $category, Request $request)
 {
-    $cacheKey = "category_{$category->id}_{$category->updated_at}_" . md5(json_encode($request->only(['min_price', 'max_price', 'sort', 'page'])));
+    $cacheKey = "category_{$category->id}_{$category->updated_at}_" .
+     md5(json_encode($request->only(['min_price', 'max_price', 'sort', 'page'])));
 
     $products = Cache::remember($cacheKey, now()->addMinutes(30), function () use ($category, $request) {
 

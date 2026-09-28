@@ -13,7 +13,7 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{asset('css/layouts.css')}}">
+    <link rel="stylesheet" href="{{asset('css/app.css')}}">
 
     @stack('styles') 
 
@@ -31,19 +31,8 @@
         
         <div class="top-center d-none d-md-block">
             <span id="top-message">🚚 Free shipping over 500 EGP</span>
-        </div>
-
+        </div>   
         
-        <div class="top-center d-none d-md-block">
-            🔥 20% OFF - Use Code: URBAN20
-        </div>
-
-       
-        <div class="top-right d-flex gap-3">
-            <a href="#" class="text-white text-decoration-none">EN</a>
-            <a href="#" class="text-white text-decoration-none">AR</a>
-        </div>
-
     </div>
 </div>
 
@@ -87,7 +76,7 @@
                         type="text"
                         name="search"
                         class="form-control"
-                        placeholder="“Search for hoodies, shoes...”">
+                        placeholder="Search products...">
                     
                     <button type="submit" class="btn btn-dark ms-2">
                         <i class="bi bi-search"></i>
@@ -222,40 +211,152 @@
 </main>
 
 
-<footer class="footer py-5 mt-5">
+<footer class="footer">
+
     <div class="container">
-        <div class="row align-items-center">
 
-           
-            <div class="col-md-6 mb-4 mb-md-0">
-                <h4 class="fw-bold mb-2">UrbanWear</h4>
-                <p class="mb-0 text-muted">Join our community</p>
-            </div>
+        <!-- Main Footer -->
+        <div class="footer-main">
 
-            <div class="col-md-6 text-md-end">
-                <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-md-end gap-3">
+            <!-- Brand -->
+            <div class="footer-brand">
 
-                    
-                    <div class="d-flex">
-                        <input type="email" class="form-control rounded-0" placeholder="Your email">
-                        <button class="btn btn-danger rounded-0 px-4">
-                            Sign Up
-                        </button>
-                    </div>
+                <a href="{{ url('/') }}" class="footer-logo">
+                    Urban<span>Wear</span>
+                </a>
 
-                    
-                    <div class="d-flex gap-3 fs-5">
+                <p class="footer-description">
+                    Modern streetwear designed for your everyday style,
+                    comfort and confidence.
+                </p>
+
+                <div class="footer-socials">
+
+                    <a href="#" aria-label="WhatsApp">
                         <i class="bi bi-whatsapp"></i>
+                    </a>
+
+                    <a href="#" aria-label="TikTok">
                         <i class="bi bi-tiktok"></i>
+                    </a>
+
+                    <a href="#" aria-label="Instagram">
                         <i class="bi bi-instagram"></i>
+                    </a>
+
+                    <a href="#" aria-label="Facebook">
                         <i class="bi bi-facebook"></i>
-                    </div>
+                    </a>
 
                 </div>
+
+            </div>
+
+
+            <!-- Shop -->
+            <div class="footer-column">
+
+                <h5 class="footer-title">SHOP</h5>
+
+                <ul class="footer-links">
+                    <li>
+                        <a href="#">Tees</a>
+                    </li>
+
+                    <li>
+                        <a href="#">Hoodies</a>
+                    </li>
+
+                    <li>
+                        <a href="#">Bottoms</a>
+                    </li>
+
+                    <li>
+                        <a href="#">New Collection</a>
+                    </li>
+                </ul>
+
+            </div>
+
+
+            <!-- Support -->
+            <div class="footer-column">
+
+                <h5 class="footer-title">SUPPORT</h5>
+
+                <ul class="footer-links">
+                    <li>
+                        <a href="#">Contact Us</a>
+                    </li>
+
+                    <li>
+                        <a href="#">Shipping</a>
+                    </li>
+
+                    <li>
+                        <a href="#">Returns</a>
+                    </li>
+
+                    <li>
+                        <a href="#">FAQ</a>
+                    </li>
+                </ul>
+
+            </div>
+
+
+            <!-- Newsletter -->
+            <div class="footer-newsletter">
+
+                <h5 class="footer-title">JOIN THE COMMUNITY</h5>
+
+                <p>
+                    Get updates about new collections,
+                    exclusive offers and special discounts.
+                </p>
+
+                <form class="footer-form">
+
+                    <input
+                        type="email"
+                        placeholder="Your email address"
+                        required
+                    >
+
+                    <button type="submit">
+                        Sign Up
+                    </button>
+
+                </form>
+
             </div>
 
         </div>
+
+
+        <!-- Bottom -->
+        <div class="footer-bottom">
+
+            <p class="mb-0">
+                © {{ date('Y') }} UrbanWear. All rights reserved.
+            </p>
+
+            <div>
+
+                <a href="#">
+                    Privacy Policy
+                </a>
+
+                <a href="#">
+                    Terms & Conditions
+                </a>
+
+            </div>
+
+        </div>
+
     </div>
+
 </footer>
 
 
@@ -397,5 +498,6 @@ setInterval(() => {
 
 }, 3000);
 </script>
+@stack('scripts')
 </body>
 </html>

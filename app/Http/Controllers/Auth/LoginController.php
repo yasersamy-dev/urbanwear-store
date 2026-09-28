@@ -19,9 +19,9 @@ class LoginController extends Controller
 
     $key = Str::lower($request->email).'|'.$request->ip();
 
-        if(RateLimiter::tooManyAttempts($key, 5)){
+        if(RateLimiter::tooManyAttempts($key, 3)){
             $seconds = RateLimiter::availableIn($key);
-            return back()->withErrors(['email' => "لقد تجاوزت عدد المحاولات. يرجى المحاولة مرة أخرى بعد $seconds ثانية."]);
+            return back()->withErrors(['email' => "Too many login attempts. Please try again in {$seconds} seconds."]);
         }
        $credentials = $request->only('email', 'password');
          if (Auth::attempt($credentials)) {
@@ -35,10 +35,12 @@ class LoginController extends Controller
         return redirect()->route('home.index');
     }
 
-        RateLimiter::hit($key, 60);
+        RateLimiter::hit($key, 120);
 
-    return back()->withErrors([
-        'email' => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+    return back()
+     ->withInput($request->only('email'))
+     ->withErrors([
+           'email' => 'The email address or password is incorrect.',
     ]);
     }
 }

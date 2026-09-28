@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use App\Models\Category;
 use App\Models\Product;
 use App\Services\HomeService;
@@ -17,9 +16,12 @@ class HomeController extends Controller
     }
     public function index(){
         
-    $categories = $this->homeService->getHomeCategories();
+     $categories = $this->homeService->getHomeCategories();
+    $featuredProducts = $this->homeService-> getFeaturedProducts();
+   
 
-        return view('Home.Home', compact('categories'));
+
+        return view('Home.Home', compact('categories','featuredProducts'));
     }
 
      public function search(Request $request)
