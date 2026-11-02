@@ -8,30 +8,35 @@ use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
-     public function index(Request $request)
-    {
-        $query = Order::with('user');
+    public function index(Request $request)
+{
+    $query = Order::query()->with('user');
 
-       
-        if ($request->search) {
-            $query->where(function($q) use ($request){
-                $q->where('id', $request->search)
-                  ->orWhereHas('user', function($q2) use ($request){
-                      $q2->where('email','like','%'.$request->search.'%');
-                  });
+    if ($request->filled('search')) {
+        $search = trim($request->search);
+
+        $query->where(function ($q) use ($search) {
+            if (ctype_digit($search)) {
+                $q->orWhere('id', (int) $search);
+            }
+
+            $q->orWhereHas('user', function ($userQuery) use ($search) {
+                $userQuery->where('email', 'like', "%{$search}%");
             });
-        }
-
-        
-        if ($request->status) {
-         $query->where('status', $request->status);
-        }
-        
-
-        $orders = $query->latest()->paginate(10);
-
-        return view('admin.orders.index', compact('orders'));
+        });
     }
+
+    if ($request->filled('status')) {
+        $query->where('status', $request->status);
+    }
+
+    $orders = $query
+        ->latest()
+        ->paginate(10)
+        ->withQueryString();
+
+    return view('admin.orders.index', compact('orders'));
+}
 
     public function show(Order $order)
     {

@@ -1,104 +1,212 @@
 @extends('adminlte::page')
 
-@section('title','Orders')
+@section('title', 'Orders')
+@section('css')
+    <link rel="stylesheet" href="{{ asset('css/admin/orders.css') }}">
+@stop
 
 @section('content_header')
-<h1 class="fw-bold">🧾 Orders</h1>
+<div class="orders-header">
+    <div>
+        <span class="orders-eyebrow">URBANWEAR / MANAGEMENT</span>
+        <h1>Orders</h1>
+        <p>Track and manage all customer orders.</p>
+    </div>
+
+    <div class="orders-total">
+        <span>Total Orders</span>
+        <strong>{{ $orders->total() }}</strong>
+    </div>
+</div>
 @stop
 
 @section('content')
 
-<div class="card shadow-sm border-0">
+@php
+    $statusStyles = [
+        'pending' => ['class' => 'status-pending', 'icon' => '⏳'],
+        'processing' => ['class' => 'status-processing', 'icon' => '⚙'],
+        'shipped' => ['class' => 'status-shipped', 'icon' => '🚚'],
+        'delivered' => ['class' => 'status-delivered', 'icon' => '✓'],
+        'cancelled' => ['class' => 'status-cancelled', 'icon' => '×'],
+    ];
+@endphp
 
-    <div class="card-header bg-white d-flex justify-content-between">
+<div class="orders-page">
 
-        
-        <form class="d-flex">
-            <input type="text" name="search" class="form-control me-2"
-                   placeholder="Search by ID or Email">
+    {{-- Filters --}}
+    <div class="orders-panel">
+        <div class="orders-panel-header">
+            <div>
+                <h5>All Orders</h5>
+                <p>Search and filter your orders</p>
+            </div>
 
-            <select name="status" class="form-control me-2">
-                <option value="">All</option>
-                <option>pending</option>
-                <option>processing</option>
-                <option>shipped</option>
-                <option>delivered</option>
-                <option>cancelled</option>
-            </select>
+            <span class="orders-count">
+                {{ $orders->total() }} Orders
+            </span>
+        </div>
 
-            <button class="btn btn-dark">Filter</button>
+        <form method="GET" action="{{ route('admin.orders.index') }}"
+              class="orders-filters">
+
+            <div class="filter-search">
+                <label for="search">Search</label>
+                <div class="search-wrapper">
+                    <span class="search-icon">⌕</span>
+                    <input
+                        type="text"
+                        id="search"
+                        name="search"
+                        value="{{ request('search') }}"
+                        placeholder="Order ID or customer email..."
+                    >
+                </div>
+            </div>
+
+            <div class="filter-status">
+                <label for="status">Order Status</label>
+                <select name="status" id="status">
+                    <option value="">All statuses</option>
+                    @foreach([
+                        'pending',
+                        'processing',
+                        'shipped',
+                        'delivered',
+                        'cancelled'
+                    ] as $status)
+                        <option value="{{ $status }}"
+                            @selected(request('status') === $status)>
+                            {{ ucfirst($status) }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn-filter">
+                    Apply Filters
+                </button>
+
+                <a href="{{ route('admin.orders.index') }}"
+                   class="btn-reset">
+                    Reset
+                </a>
+            </div>
+
         </form>
-
     </div>
 
-    <div class="card-body p-0">
+    {{-- Orders Table --}}
+    <div class="orders-panel table-panel">
 
-        <table class="table table-hover text-center align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>#</th>
-                    <th>User</th>
-                    <th>Total</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+        <div class="table-responsive">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>ORDER</th>
+                        <th>CUSTOMER</th>
+                        <th>AMOUNT</th>
+                        <th>STATUS</th>
+                        <th class="text-right">ACTION</th>
+                    </tr>
+                </thead>
 
-            <tbody>
-                @foreach($orders as $order)
-                <tr>
-                    <td>#{{ $order->id }}</td>
+                <tbody>
+                    @forelse($orders as $order)
+                        @php
+                            $status = $statusStyles[$order->status]
+                                ?? ['class' => 'status-default', 'icon' => '•'];
+                        @endphp
 
-                    <td>{{ $order->user->email ?? 'N/A' }}</td>
+                        <tr>
+                            <td>
+                                <div class="order-id">
+                                    #{{ $order->id }}
+                                </div>
+                                <div class="order-meta">
+                                    Order
+                                </div>
+                            </td>
 
-                    <td class="text-success fw-bold">
-                        ${{ $order->total_price }}
-                    </td>
+                            <td>
+                                <div class="customer-info">
+                                    <div class="customer-avatar">
+                                        {{ strtoupper(substr(
+                                            $order->user->email ?? 'N',
+                                            0,
+                                            1
+                                        )) }}
+                                    </div>
 
-                    <td>
-                       <span class="badge d-flex align-items-center justify-content-center gap-1
-                       @if($order->status=='pending') bg-warning text-dark
-                       @elseif($order->status=='processing') bg-info
-                       @elseif($order->status=='shipped') bg-primary
-                       @elseif($order->status=='delivered') bg-success
-                       @else bg-danger
-                       @endif">
-                   
-                         
-                           @if($order->status=='pending')
-                               ⏳
-                           @elseif($order->status=='processing')
-                               ⚙️
-                           @elseif($order->status=='shipped')
-                               🚚
-                           @elseif($order->status=='delivered')
-                               ✅
-                           @else
-                               ❌
-                           @endif
-                   
-                           
-                           {{ ucfirst($order->status) }}
-                   
-                       </span>
-                   </td>
+                                    <div class="customer-details">
+                                        <strong>
+                                            {{ $order->user->email ?? 'N/A' }}
+                                        </strong>
+                                        <span>Customer</span>
+                                    </div>
+                                </div>
+                            </td>
 
-                    <td>
-                        <a href="{{ route('admin.orders.show',$order) }}"
-                           class="btn btn-sm btn-info">👁</a>
-                    </td>
-                </tr>
-                @endforeach
-            </tbody>
+                            <td>
+                                <span class="order-amount">
+                                    ${{ number_format((float) $order->total_price, 2) }}
+                                </span>
+                            </td>
 
-        </table>
+                            <td>
+                                <span class="order-status {{ $status['class'] }}">
+                                    <span class="status-icon">
+                                        {{ $status['icon'] }}
+                                    </span>
+                                    {{ ucfirst($order->status) }}
+                                </span>
+                            </td>
 
-    </div>
+                            <td class="text-right">
+                                <a href="{{ route('admin.orders.show', $order) }}"
+                                   class="btn-view">
+                                    View Details
+                                    <span>→</span>
+                                </a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5">
+                                <div class="orders-empty">
+                                    <div class="empty-icon">⌕</div>
+                                    <h4>No orders found</h4>
+                                    <p>
+                                        Try changing your search or filter.
+                                    </p>
+                                    <a href="{{ route('admin.orders.index') }}">
+                                        Clear filters
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
-    <div class="card-footer">
-        {{ $orders->links('pagination::bootstrap-4') }}
+        @if($orders->hasPages())
+            <div class="orders-pagination">
+                <span>
+                    Showing {{ $orders->firstItem() ?? 0 }}
+                    - {{ $orders->lastItem() ?? 0 }}
+                    of {{ $orders->total() }} orders
+                </span>
+
+                {{ $orders->links('pagination::bootstrap-4') }}
+            </div>
+        @endif
+
     </div>
 
 </div>
-
 @stop
+
+
+

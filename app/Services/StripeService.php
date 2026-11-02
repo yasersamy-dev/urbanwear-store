@@ -10,6 +10,11 @@ class StripeService
     {
         Stripe::setApiKey(config('services.stripe.secret'));
 
+         $amountInPiastres = (int) round(
+        (float) $order->total_price * 100
+       );
+
+
         return Session::create([
             'payment_method_types' => ['card'],
             'line_items' => [[
@@ -18,12 +23,13 @@ class StripeService
                     'product_data' => [
                         'name' => 'Order #' . $order->order_number,
                     ],
-                    'unit_amount' => $order->total_price * 100,
+                    'unit_amount' => $amountInPiastres,
                 ],
                 'quantity' => 1,
             ]],
             'mode' => 'payment',
-            'success_url' => route('checkout.success'),
+            'success_url' => route('checkout.success')
+            . '?session_id={CHECKOUT_SESSION_ID}',
             'cancel_url' => route('checkout.cancel'),
             'metadata' => [
             'order_id' => $order->id,

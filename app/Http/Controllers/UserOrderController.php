@@ -16,6 +16,13 @@ class UserOrderController extends Controller
             ->with('items.product')
             ->paginate(5);
 
-        return view('Home.orders', compact('orders'));
+        return view('orders.index', compact('orders'));
+    }
+
+    public function show($id){
+        $order = Order::where('user_id', auth()->id())
+        ->with('items.product')
+        ->findOrFail($id);
+        return view('orders.show', compact('order'));
     }
 }

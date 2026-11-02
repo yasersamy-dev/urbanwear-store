@@ -83,43 +83,96 @@
                     </button>
                 </form>
 
-                @auth
+                
+@auth
 @php
-    $unreadCount = auth()->user()->unreadNotifications->count();
+    $userNotifications = auth()->user()
+        ->notifications()
+        ->latest()
+        ->take(5)
+        ->get();
+
+    $unreadCount = auth()->user()
+        ->unreadNotifications()
+        ->count();
 @endphp
 
-<div class="dropdown">
-    <a href="#" id="notificationBell" class="text-white position-relative" data-bs-toggle="dropdown">
-        <i class="bi bi-bell fs-5"></i>
+<div class="dropdown notification-wrapper">
+    <button
+        type="button"
+        id="notificationBell"
+        class="notification-bell"
+        data-bs-toggle="dropdown"
+        data-bs-auto-close="outside"
+        aria-expanded="false"
+        aria-label="Notifications"
+    >
+        <i class="bi bi-bell"></i>
 
         @if($unreadCount > 0)
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                {{ $unreadCount }}
+            <span class="notification-count">
+                {{ $unreadCount > 99 ? '99+' : $unreadCount }}
             </span>
         @endif
-    </a>
+    </button>
 
-    <ul class="dropdown-menu dropdown-menu-end" style="width:300px; max-height:400px; overflow:auto;">
-        
-        <li class="dropdown-header fw-bold">Notifications</li>
+    <div class="dropdown-menu dropdown-menu-end notification-menu">
+        <div class="notification-header">
+            <div>
+                <h6>Notifications</h6>
+                <p>You have {{ $unreadCount }} unread notifications</p>
+            </div>
 
-        @forelse(auth()->user()->notifications->take(5) as $notification)
+            <span class="notification-header-icon">
+                <i class="bi bi-bell"></i>
+            </span>
+        </div>
 
-            <li class="dropdown-item small">
-                {{ $notification->data['message'] }}
-                <br>
-                <small class="text-muted">
-                    {{ $notification->created_at->diffForHumans() }}
-                </small>
-            </li>
+        <div class="notification-list">
+            @forelse($userNotifications as $notification)
+                @php
+                    $isUnread = is_null($notification->read_at);
+                    $message = $notification->data['message']
+                        ?? 'You have a new notification.';
+                @endphp
 
-        @empty
-            <li class="dropdown-item text-center text-muted">
-                No notifications
-            </li>
-        @endforelse
+                <div class="notification-item {{ $isUnread ? 'is-unread' : '' }}">
+                    <div class="notification-item-icon">
+                        <i class="bi {{ $isUnread ? 'bi-bell-fill' : 'bi-check2-circle' }}"></i>
+                    </div>
 
-    </ul>
+                    <div class="notification-item-content">
+                        <p>{{ $message }}</p>
+
+                        <span class="notification-time">
+                            <i class="bi bi-clock"></i>
+                            {{ $notification->created_at->diffForHumans() }}
+                        </span>
+                    </div>
+
+                    @if($isUnread)
+                        <span class="notification-unread-dot"></span>
+                    @endif
+                </div>
+            @empty
+                <div class="notification-empty">
+                    <div class="notification-empty-icon">
+                        <i class="bi bi-bell-slash"></i>
+                    </div>
+
+                    <h6>All caught up!</h6>
+                    <p>When something happens, you'll see it here.</p>
+                </div>
+            @endforelse
+        </div>
+
+        <div class="notification-footer">
+            <a href="{{ route('orders.index') }}">
+                View My Orders
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
 </div>
 @endauth
 

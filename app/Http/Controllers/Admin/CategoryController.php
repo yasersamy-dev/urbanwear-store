@@ -3,17 +3,41 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\Admin\CategoryService;
 use App\Models\Category;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-    public function index()
+    public function __construct(
+        private CategoryService $categoryService
+    )
     {
-        $categories = Category::withCount('products')->latest()->paginate(10);
-        return view('admin.categories.index', compact('categories'));
     }
+
+
+public function index(Request $request)
+{
+    $query = Category::query()
+        ->withCount('products');
+
+    if ($request->filled('search')) {
+        $search = $request->search;
+
+        $query->where(function ($q) use ($search) {
+            $q->where('name', 'like', "%{$search}%")
+              ->orWhere('slug', 'like', "%{$search}%");
+        });
+    }
+
+    $categories = $query
+        ->latest()
+        ->paginate(10)
+        ->withQueryString();
+
+    return view('admin.categories.index', compact('categories'));
+}
 
     public function create()
     {

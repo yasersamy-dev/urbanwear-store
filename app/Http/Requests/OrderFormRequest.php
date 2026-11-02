@@ -9,7 +9,7 @@ class OrderFormRequest extends FormRequest
     
     public function authorize(): bool
     {
-        return true;
+        return auth()->check();
     }
 
   
@@ -17,12 +17,12 @@ class OrderFormRequest extends FormRequest
     {
         return [
         'customer_name'    => 'required|string|max:255',
-        'customer_email'   => 'required|email',
+        'customer_email'   => ['required', 'email', 'max:255'],
         'customer_phone'   => 'required|string|max:20',
-        'customer_address' => 'required|string',
+        'customer_address' => ['required', 'string', 'max:500'],
         'customer_city'    => 'required|string',
         'customer_country' => 'required|string',
-        'payment_method'   => 'required|string',    
+        'payment_method' => ['required', 'in:cash,stripe'], 
         ];
     }
 }

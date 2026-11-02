@@ -24,11 +24,15 @@ Route::get('/',[HomeController::class,'index'])->name('home.index');
 Route::get('/search',[HomeController::class,'search'])->name('search');
 Route::get('/category/{category:slug}', [CategoryController::class, 'show'])->name('category.show');
 Route::get('/category/{category:slug}/{product:slug}',[ProductController::class,'show'])->name('product.show');
+
+
 //cart
 Route::post('/cart/add/{id}', [CartController::class, 'add'])->name('cart.add');
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::post('/cart/update/{id}', [CartController::class, 'update']);
-Route::get('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+Route::delete('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+
+
 //wishlist
 Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
 Route::post('/wishlist/add/{id}', [WishlistController::class, 'add'])->name('wishlist.add');
@@ -41,16 +45,22 @@ Route::post('/register', [RegisterController::class, 'register'])->name('registe
 Route::post('/logout', [LogoutController::class, 'logout'])->name('logout');
 //checkout
 Route::middleware('auth')->group(function(){
+    // User order
     Route::get('/my-orders',[UserOrderController::class, 'index'])->name('orders.index');
+    Route::get('/my-orders/{id}',[UserOrderController::class, 'show'])->name('orders.show');
+
+    //  pages checkout
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout/place-order', [CheckoutController::class, 'placeOrder'])->name('checkout.placeOrder');
     Route::post('/checkout/buy-now/{product}', [CheckoutController::class, 'buyNow'])->name('checkout.buyNow');
+    
+    // notifications
     Route::post('/notifications/mark-as-read', function () {
     auth()->user()->unreadNotifications->markAsRead();
     return response()->json(['status' => 'done']);
      })->name('notifications.read');
-    Route::get('/checkout/success', function () {
-    return view('checkout.success');})->name('checkout.success');
+     
+    Route::get('/checkout/success',[StripeController::class,'success'])->name('checkout.success');
 
     Route::get('/checkout/cancel', function () {
     return view('checkout.cancel');})->name('checkout.cancel');

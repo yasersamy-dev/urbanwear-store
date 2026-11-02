@@ -13,7 +13,6 @@ use App\Http\Requests\OrderFormRequest;
 use App\Services\OrderService;
 use App\Services\StripeService;
 use App\Events\OrderPlaced;
-// use App\jobs\OrderPlaced as JobsOrderPlaced;
 
 
 
@@ -41,6 +40,10 @@ class CheckoutController extends Controller
 
     public function buyNow(Request $request, Product $product)
 {
+    $request->validate([
+    'quantity' => ['required', 'integer', 'min:1'],
+    ]);
+    
     $quantity = $request->quantity ?? 1;
 
     
@@ -59,7 +62,7 @@ class CheckoutController extends Controller
     return redirect()->route('checkout.index');
 }
 
-    public function placeOrder(OrderFormRequest $request)
+  public function placeOrder(OrderFormRequest $request)
 {
     $cart = session('cart', []);
 
@@ -73,15 +76,14 @@ class CheckoutController extends Controller
         $request->validated(),
         auth()->id()
     );
-    session()->forget('cart');
+      session()->forget('cart');
     
       event(new OrderPlaced($order));
 
-    // JobsOrderPlaced::dispatch($order)->delay(5);
-
-    if ($request->payment_method === 'cash') {
-        return redirect()->route('checkout.success')
-            ->with('success', 'تم إنشاء الطلب والدفع عند الاستلام');
+    if ($request->input('payment_method') === 'cash'){
+          return view('checkout.success', [
+        'paymentState' => 'cash',
+        'order' => $order,]);
 
     } elseif ($request->payment_method === 'stripe') {
 

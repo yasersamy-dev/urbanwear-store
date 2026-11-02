@@ -56,11 +56,11 @@
 
                 
                 <div class="mt-3 text-end">
-                    <a href="#" class="btn btn-sm btn-dark">
+                    <a href="{{ route('orders.show', $order->id) }}" class="btn btn-sm btn-dark">
                         View Order
                     </a>
                 </div>
-                {{-- {{ route('orders.show', $order->id) }} --}}
+                
 
             </div>
 

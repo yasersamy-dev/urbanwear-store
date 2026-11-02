@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 class OrderService
 {
-    public function placeOrder(array $cart, array $data, ?int $userId = null)
+      public function placeOrder(array $cart, array $data, ?int $userId = null)
     {
         return DB::transaction(function () use ($cart, $data, $userId) {
 
@@ -83,6 +83,7 @@ class OrderService
         'status' => 'processing',
     ]);
 }
+
 }
     
 

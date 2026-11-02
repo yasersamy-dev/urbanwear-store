@@ -8,11 +8,34 @@ use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
-    public function index()
-    {
-        $users = User::latest()->paginate(10);
-        return view('admin.users.index', compact('users'));
+    public function index(Request $request)
+{
+    $query = User::query();
+
+    if ($request->filled('search')) {
+        $search = trim($request->search);
+
+        $query->where(function ($q) use ($search) {
+            $q->where('name', 'like', "%{$search}%")
+              ->orWhere('email', 'like', "%{$search}%");
+        });
     }
+
+    if ($request->filled('role')) {
+        $query->where('role', $request->role);
+    }
+
+    if ($request->filled('status')) {
+        $query->where('status', $request->status);
+    }
+
+    $users = $query
+        ->latest()
+        ->paginate(10)
+        ->withQueryString();
+
+    return view('admin.users.index', compact('users'));
+}
 
     public function edit(User $user)
     {

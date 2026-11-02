@@ -1,100 +1,247 @@
+
 @extends('adminlte::page')
 
 @section('title', 'Products')
 
+@section('css')
+    <link rel="stylesheet" href="{{ asset('css/admin/products.css') }}">
+@stop
+
 @section('content_header')
-    <h1 class="fw-bold mb-4">📦 Products</h1>
+    <div class="products-heading">
+        <div>
+            <span class="products-eyebrow">URBANWEAR / CATALOG</span>
+            <h1>Products</h1>
+            <p>Manage your products, prices and inventory.</p>
+        </div>
+
+        <a href="{{ route('admin.products.create') }}"
+           class="add-product-btn">
+            <i class="fas fa-plus"></i>
+            Add Product
+        </a>
+    </div>
 @stop
 
 @section('content')
 
-<div class="card shadow-sm border-0">
+{{-- Search & Catalog --}}
+<div class="products-toolbar">
+    <form action="{{ route('admin.products.index') }}"
+          method="GET"
+          class="products-search">
 
-    <div class="card-header d-flex justify-content-between align-items-center bg-white">
-        <form class="d-flex">
-        <input type="text" name="search"
+        <i class="fas fa-search search-icon"></i>
+
+        <input type="search"
+               name="search"
                value="{{ request('search') }}"
-               class="form-control me-2"
-               placeholder="Search product...">
+               placeholder="Search by product name..."
+               aria-label="Search products">
 
-        <button class="btn btn-dark">Search</button>
+        @if(request('search'))
+            <a href="{{ route('admin.products.index') }}"
+               class="clear-search"
+               aria-label="Clear search">
+                <i class="fas fa-times"></i>
+            </a>
+        @endif
+
+        <button type="submit">Search</button>
     </form>
-        <a href="{{ route('admin.products.index') }}"><h4 class="mb-0">All Products</h4></a>
-        <a href="{{ route('admin.products.create') }}" class="btn btn-primary">
-            ➕ Add Product
-        </a>
+
+    <div class="catalog-label">
+        <i class="fas fa-boxes"></i>
+        Product Catalog
+    </div>
+</div>
+
+
+{{-- Products Table --}}
+<div class="products-card">
+
+    <div class="products-card-header">
+        <div>
+            <h5>All Products</h5>
+            <p>
+                @if(request('search'))
+                    Search results for "{{ request('search') }}"
+                @else
+                    Manage your store inventory
+                @endif
+            </p>
+        </div>
+
+        <span class="catalog-badge">
+            {{ $products->total() }} products
+        </span>
     </div>
 
-    <div class="card-body p-0">
+    <div class="table-responsive">
+        <table class="table products-table mb-0">
 
-        <table class="table table-hover align-middle mb-0 text-center">
-            <thead class="table-light">
+            <thead>
                 <tr>
-                    <th>#</th>
-                    <th>Image</th>
-                    <th>Name</th>
+                    <th>Product</th>
                     <th>Price</th>
                     <th>Stock</th>
                     <th>Category</th>
-                    <th>Actions</th>
+                    <th class="text-center">Actions</th>
                 </tr>
             </thead>
 
             <tbody>
                 @forelse($products as $product)
-                <tr>
-                    <td class="fw-bold">#{{ $product->id }}</td>
+                    <tr>
+                        {{-- Product --}}
+                        <td>
+                            <div class="product-info">
 
-                    <td>
-                        <img src="{{ asset($product->image) }}" 
-                             class="rounded shadow-sm"
-                             style="width:50px;height:50px;object-fit:cover">
-                    </td>
+                                <div class="product-image">
+                                    @if($product->image)
+                                        <img
+                                            src="{{ asset($product->image) }}"
+                                            alt="{{ $product->name }}"
+                                            loading="lazy">
+                                    @else
+                                        <i class="fas fa-image"></i>
+                                    @endif
+                                </div>
 
-                    <td class="fw-bold">{{ $product->name }}</td>
+                                <div class="product-details">
+                                    <strong>{{ $product->name }}</strong>
+                                    <small>SKU #{{ $product->id }}</small>
+                                </div>
 
-                    <td class="text-success fw-bold">${{ $product->price }}</td>
+                            </div>
+                        </td>
 
-                    <td>
-                        <span class="badge {{ $product->stock > 0 ? 'bg-success' : 'bg-danger' }}">
-                            {{ $product->stock }}
-                        </span>
-                    </td>
+                        {{-- Price --}}
+                        <td>
+                            <strong class="product-price">
+                                {{ number_format($product->price, 2) }} EGP
+                            </strong>
+                        </td>
 
-                    <td>{{ $product->category->name ?? '-' }}</td>
+                        {{-- Stock --}}
+                        <td>
+                            @php
+                                $stock = (int) $product->stock;
+                            @endphp
 
-                    <td>
-                        <a href="{{ route('admin.products.show',$product) }}" 
-                           class="btn btn-sm btn-info"><i class="fas fa-eye"></i></a>
+                            @if($stock <= 0)
+                                <span class="stock-badge out">
+                                    <span></span>
+                                    Out of stock
+                                </span>
+                            @elseif($stock <= 5)
+                                <span class="stock-badge low">
+                                    <span></span>
+                                    Low · {{ $stock }}
+                                </span>
+                            @else
+                                <span class="stock-badge in">
+                                    <span></span>
+                                    {{ $stock }} in stock
+                                </span>
+                            @endif
+                        </td>
 
-                        <a href="{{ route('admin.products.edit',$product) }}" 
-                           class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></a>
+                        {{-- Category --}}
+                        <td>
+                            <span class="category-label">
+                                {{ $product->category->name ?? 'Uncategorized' }}
+                            </span>
+                        </td>
 
-                        <form action="{{ route('admin.products.destroy',$product) }}" 
-                              method="POST" style="display:inline">
-                            @csrf
-                            @method('DELETE')
-                            <button class="btn btn-sm btn-danger"
-                                    onclick="return confirm('Delete this product?')">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </form>
-                    </td>
-                </tr>
+                        {{-- Actions --}}
+                        <td>
+                            <div class="product-actions">
+
+                                <a href="{{ route('admin.products.show', $product) }}"
+                                   class="action-btn view"
+                                   title="View product"
+                                   aria-label="View product">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+
+                                <a href="{{ route('admin.products.edit', $product) }}"
+                                   class="action-btn edit"
+                                   title="Edit product"
+                                   aria-label="Edit product">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+
+                                <form action="{{ route('admin.products.destroy', $product) }}"
+                                      method="POST"
+                                      class="delete-product-form">
+
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button type="submit"
+                                            class="action-btn delete"
+                                            title="Delete product"
+                                            aria-label="Delete product"
+                                            onclick="return confirm('Are you sure you want to delete this product?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+
                 @empty
-                <tr>
-                    <td colspan="7" class="text-muted py-4">No products found</td>
-                </tr>
+                    <tr>
+                        <td colspan="5">
+                            <div class="products-empty">
+                                <div class="empty-icon">
+                                    <i class="fas fa-box-open"></i>
+                                </div>
+
+                                <h5>
+                                    {{ request('search') ? 'No matching products' : 'No products yet' }}
+                                </h5>
+
+                                <p>
+                                    {{ request('search')
+                                        ? 'Try another product name.'
+                                        : 'Add your first product to get started.' }}
+                                </p>
+
+                                @if(request('search'))
+                                    <a href="{{ route('admin.products.index') }}">
+                                        Clear search
+                                    </a>
+                                @else
+                                    <a href="{{ route('admin.products.create') }}"
+                                       class="add-product-btn">
+                                        <i class="fas fa-plus"></i>
+                                        Add Product
+                                    </a>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
                 @endforelse
             </tbody>
 
         </table>
-
     </div>
 
-    <div class="card-footer">
-        {{ $products->links('pagination::bootstrap-4') }}
-    </div>
+    {{-- Pagination --}}
+    @if($products->hasPages())
+        <div class="products-pagination">
+            <div class="pagination-info">
+                Showing {{ $products->firstItem() ?? 0 }}
+                – {{ $products->lastItem() ?? 0 }}
+                of {{ $products->total() }} products
+            </div>
+
+            {{ $products->appends(request()->query())->links('pagination::bootstrap-4') }}
+        </div>
+    @endif
 
 </div>
 
