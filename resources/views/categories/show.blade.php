@@ -6,6 +6,11 @@
     <link  rel="stylesheet" href="{{ asset('css/category.css')}}">
 @endpush
 
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
+
 <section class="category-page py-5">
 
     <div class="container">
@@ -298,7 +303,7 @@
                                     class="product-link"
                                 >
 
-                                    <div class="urban-product-image">
+                                    {{-- <div class="urban-product-image">
 
                                         <img
                                             src="{{ asset($product->image) }}"
@@ -310,7 +315,27 @@
                                             <span>View Product</span>
                                         </div>
                                     
-                                    </div>
+                                    </div> --}}
+
+                                    <div class="urban-product-image">
+                                    @if($product->image)
+                                        @php
+                                            $imagePath = $product->image;
+                                        
+                                            $imagePath = preg_replace('#^(public/|storage/)#', '', $imagePath);
+                                        @endphp
+                                        
+                                        <img src="{{ asset('storage/' . $imagePath) }}"
+                                             alt="{{ $product->name }}"
+                                             class="rounded shadow"
+                                             style=" object-fit: cover;">
+                                    @else
+                                        <i class="fas fa-image"></i>
+                                    @endif
+                                    <div class="product-image-overlay">
+                                            <span>View Product</span>
+                                        </div>
+                                </div>
 
 
                                     <div class="urban-product-info">

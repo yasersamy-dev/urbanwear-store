@@ -7,6 +7,7 @@ use App\Services\Admin\CategoryService;
 use App\Models\Category;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use App\Http\Requests\Admin\StoreCategoryRequest;
 
 class CategoryController extends Controller
 {
@@ -19,22 +20,9 @@ class CategoryController extends Controller
 
 public function index(Request $request)
 {
-    $query = Category::query()
-        ->withCount('products');
-
-    if ($request->filled('search')) {
-        $search = $request->search;
-
-        $query->where(function ($q) use ($search) {
-            $q->where('name', 'like', "%{$search}%")
-              ->orWhere('slug', 'like', "%{$search}%");
-        });
-    }
-
-    $categories = $query
-        ->latest()
-        ->paginate(10)
-        ->withQueryString();
+    $categories = $this->categoryService->index(
+        $request->only('search')
+    );
 
     return view('admin.categories.index', compact('categories'));
 }
@@ -44,15 +32,11 @@ public function index(Request $request)
         return view('admin.categories.create');
     }
 
-    public function store(Request $request)
+    public function store(StoreCategoryRequest $request)
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:255|unique:categories,name',
-        ]);
-
-        $data['slug'] = Str::slug($data['name']);
-
-        Category::create($data);
+        $this->categoryService->storeCategory(
+            $request->validated()
+        );
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'Category created');
@@ -69,21 +53,25 @@ public function index(Request $request)
             'name' => 'required|string|max:255|unique:categories,name,' . $category->id,
         ]);
 
-        $data['slug'] = Str::slug($data['name']);
-
-        $category->update($data);
+        $this->categoryService->updateCategory(
+            $category,
+            $data
+        );
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'Updated');
     }
 
-    public function destroy(Category $category)
-    {
-        if ($category->products()->count() > 0) {
-            return back()->with('error','Category has products');
-        }
-        $category->delete();
+    
+public function destroy(Category $category)
+{
+    $deleted = $this->categoryService->destroy($category);
 
-        return back()->with('success', 'Deleted');
+    if (! $deleted) {
+        return back()->with('error', 'Category has products');
     }
+
+    return back()->with('success', 'Deleted');
+}
+
 }

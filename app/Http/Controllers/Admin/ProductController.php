@@ -4,42 +4,38 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
-use App\Models\Category;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use App\Http\Requests\CreateProductRequest;
 use App\Http\Requests\EditProductRequest;
-use Illuminate\Support\Facades\Storage;
+use App\Services\Admin\ProductService;
+use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
+    public function __construct(
+        private ProductService $productService
+    )
+    {
+    }
     public function index(Request $request)
 {
-    $query = Product::with('category');
-
-    if ($request->search) {
-        $query->where('name','like','%'.$request->search.'%');
-    }
-
-    $products = $query->latest()->paginate(10);
+    $products = $this->productService->index(
+        $request->only('search')
+    );
 
     return view('admin.products.index', compact('products'));
 }
 
     public function create()
     {
-        $categories = Category::all();
+        $categories = $this->productService->create();
         return view('admin.products.create', compact('categories'));
     }
 
     public function store(CreateProductRequest $request)
     {
-        $data = $request->validated();
-        $data['slug'] = Str::slug($data['name']) . '-' . uniqid();
-        if ($request->hasFile('image')) {
-         $data['image'] = $request->file('image')->store('products', 'public');
-     }
-        Product::create($data);
+        $product = $this->productService->store(
+            $request->validated()
+        );
 
         return redirect()->route('admin.products.index')->with('success', 'Product created');
     }
@@ -51,34 +47,29 @@ class ProductController extends Controller
 
     public function edit(Product $product)
     {
-       $categories = Category::all();
+       $categories = $this->productService->edit(
+        $product
+       );
         return view('admin.products.edit', compact('product','categories'));
     }
 
     public function update(EditProductRequest $request, Product $product)
     {
         $data = $request->validated();
-        $data['slug'] = Str::slug($data['name']);
-     if ($request->hasFile('image')) {
-     if ($product->image && Storage::disk('public')->exists($product->image)) {
-         Storage::disk('public')->delete($product->image);
-     }
 
-    $data['image'] = $request->file('image')->store('products', 'public');
-}
-        $product->update($data);
+        $this->productService->update(
+            $data,
+            $product
+        );
 
         return redirect()->route('admin.products.index')->with('success', 'Updated');
     }
-
+    
+    
     public function destroy(Product $product)
     {
-        if ($product->image && Storage::disk('public')->exists($product->image)) {
-        Storage::disk('public')->delete($product->image);
-    }
-        $product->delete();
+        $this->productService->destroy($product);
+
         return back()->with('success', 'Deleted');
     }
-
-    
 }

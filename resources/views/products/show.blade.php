@@ -4,6 +4,10 @@
 
 <link rel="stylesheet" href="{{ asset('css/showproduct.css') }}">
 
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
 <div class="product-page">
 
     {{-- =====================================================
@@ -48,10 +52,25 @@
                     </span>
                 @endif
 
-                <img
+                {{-- <img
                     src="{{ $product->image ? asset($product->image) : 'https://via.placeholder.com/700' }}"
                     alt="{{ $product->name }}"
-                >
+                > --}}
+
+                     @if($product->image)
+                    @php
+                        $imagePath = $product->image;
+                    
+                        $imagePath = preg_replace('#^(public/|storage/)#', '', $imagePath);
+                    @endphp
+                    
+                    <img src="{{ asset('storage/' . $imagePath) }}"
+                         alt="{{ $product->name }}"
+                         class="rounded shadow"
+                         style=" object-fit: cover;">
+                    @else
+                    <i class="fas fa-image"></i>
+                 @endif
 
             </div>
 
@@ -478,6 +497,9 @@
                         </span>
 
                     </div>
+
+
+
 
 
                     <p class="related-card-name">

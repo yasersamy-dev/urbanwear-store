@@ -4,6 +4,10 @@
 <link rel="stylesheet" href="{{ asset('css/home.css') }}">
 @endpush
 
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
 @section('content')
 
 
@@ -222,13 +226,20 @@
 
                             <div class="featured-image">
 
-                                <img
-                                    src="{{ $product->image
-                                        ? asset($product->image)
-                                        : 'https://via.placeholder.com/300x350' }}"
-                                    alt="{{ $product->name }}"
-                                    loading="lazy"
-                                >
+                                @if($product->image)
+                                        @php
+                                            $imagePath = $product->image;
+                                        
+                                            $imagePath = preg_replace('#^(public/|storage/)#', '', $imagePath);
+                                        @endphp
+                                        
+                                        <img src="{{ asset('storage/' . $imagePath) }}"
+                                             alt="{{ $product->name }}"
+                                             class="rounded shadow"
+                                             >
+                                    @else
+                                        <i class="fas fa-image"></i>
+                                    @endif
 
                             </div>
 

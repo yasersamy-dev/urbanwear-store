@@ -5,34 +5,21 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Services\Admin\UserServices;
+use App\Http\Requests\Admin\UpdateUserRequest;
 
 class UserController extends Controller
 {
+    public function __construct(
+        private UserServices $userServices
+    )
+    {
+    }
     public function index(Request $request)
 {
-    $query = User::query();
-
-    if ($request->filled('search')) {
-        $search = trim($request->search);
-
-        $query->where(function ($q) use ($search) {
-            $q->where('name', 'like', "%{$search}%")
-              ->orWhere('email', 'like', "%{$search}%");
-        });
-    }
-
-    if ($request->filled('role')) {
-        $query->where('role', $request->role);
-    }
-
-    if ($request->filled('status')) {
-        $query->where('status', $request->status);
-    }
-
-    $users = $query
-        ->latest()
-        ->paginate(10)
-        ->withQueryString();
+    $users = $this->userServices->index(
+        $request->only(['search' , 'role' , 'status'])
+    );
 
     return view('admin.users.index', compact('users'));
 }
@@ -42,13 +29,9 @@ class UserController extends Controller
         return view('admin.users.edit', compact('user'));
     }
 
-    public function update(Request $request, User $user)
+    public function update(UpdateUserRequest $request, User $user)
     {
-        $data = $request->validate([
-            'name' => 'required|string',
-            'role' => 'required|in:user,admin',
-            'status' => 'required|in:active,suspended',
-        ]);
+        $data = $request->validated();
 
         $user->update($data);
 

@@ -19,7 +19,7 @@ class LoginController extends Controller
 
     $key = Str::lower($request->email).'|'.$request->ip();
 
-        if(RateLimiter::tooManyAttempts($key, 3)){
+        if(RateLimiter::tooManyAttempts($key, 2)){
             $seconds = RateLimiter::availableIn($key);
             return back()->withErrors(['email' => "Too many login attempts. Please try again in {$seconds} seconds."]);
         }
@@ -35,7 +35,7 @@ class LoginController extends Controller
         return redirect()->route('home.index');
     }
 
-        RateLimiter::hit($key, 120);
+        RateLimiter::hit($key, 60);
 
     return back()
      ->withInput($request->only('email'))

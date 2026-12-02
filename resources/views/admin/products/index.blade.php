@@ -7,6 +7,10 @@
     <link rel="stylesheet" href="{{ asset('css/admin/products.css') }}">
 @stop
 
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
 @section('content_header')
     <div class="products-heading">
         <div>
@@ -99,10 +103,16 @@
 
                                 <div class="product-image">
                                     @if($product->image)
-                                        <img
-                                            src="{{ asset($product->image) }}"
-                                            alt="{{ $product->name }}"
-                                            loading="lazy">
+                                        @php
+                                            $imagePath = $product->image;
+                                        
+                                            $imagePath = preg_replace('#^(public/|storage/)#', '', $imagePath);
+                                        @endphp
+                                        
+                                        <img src="{{ asset('storage/' . $imagePath) }}"
+                                             alt="{{ $product->name }}"
+                                             class="rounded shadow"
+                                             style=" object-fit: cover;">
                                     @else
                                         <i class="fas fa-image"></i>
                                     @endif

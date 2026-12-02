@@ -83,9 +83,9 @@
                         @selected(request('status') === 'active')>
                         Active
                     </option>
-                    <option value="inactive"
-                        @selected(request('status') === 'inactive')>
-                        Inactive
+                    <option value="suspended"
+                        @selected(request('status') === 'suspended')>
+                        suspended
                     </option>
                 </select>
             </div>
